@@ -22,7 +22,6 @@ public class World{
     private static final int[] D_X_8={0,0,1,-1,1,1,-1,-1};
     private static final int[] D_Y_8={1,-1,0,0,1,-1,1,-1};
 
-    private static int SEED;
     private static Random random;
 
     private static List<Integer> roomStartX;
@@ -205,22 +204,29 @@ public class World{
         }
     }
 
-    public static void init(int SEED){
+    public static TETile[][] init(long seed,TERenderer ter){
         roomStartX=new ArrayList<>();
         roomStartY=new ArrayList<>();
         roomEndX=new ArrayList<>();
         roomEndY=new ArrayList<>();
-        random=new Random(SEED);
-        TERenderer ter=new TERenderer();
-        ter.initialize(WIDTH,HEIGHT);
         TETile[][] world=new TETile[WIDTH][HEIGHT];
         initWorld(world);
+        ter.initialize(WIDTH,HEIGHT+2);
+        random=new Random(seed);
         generateRoom(world,random);
         generateCorridor(world,random);
+        return world;
+    }
+
+    public static void display(TERenderer ter,TETile[][] world){
         ter.renderFrame(world);
     }
 
-    public static void main(String[] args){
-        init(1234);
+    public static int initialPlayerX(){
+        return (roomStartX.get(0)+roomEndX.get(0))/2;
+    }
+
+    public static int initialPlayerY(){
+        return (roomStartY.get(0)+roomEndY.get(0))/2;
     }
 }
