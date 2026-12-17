@@ -34,6 +34,7 @@ public class Tileset {
     public static final TETile TREE = new TETile('♠', Color.green, Color.black, "tree", 11);
 
     public static final TETile CELL = new TETile('█', Color.white, Color.black, "cell", 12);
+    public static final TETile ENEMY = new TETile('%', Color.lightGray, Color.blue, "enemy", 13);
 }
 
 

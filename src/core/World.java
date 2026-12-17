@@ -17,12 +17,10 @@ public class World{
     private static final int MIN_ROOM_SIZE=6;
     private static final int MAX_ROOM_SIZE=12;
 
-    private static final int[] D_X_4={0,0,1,-1};
-    private static final int[] D_Y_4={1,-1,0,0};
     private static final int[] D_X_8={0,0,1,-1,1,1,-1,-1};
     private static final int[] D_Y_8={1,-1,0,0,1,-1,1,-1};
 
-    private static Random random;
+    public static Random random;
 
     private static List<Integer> roomStartX;
     private static List<Integer> roomStartY;
@@ -41,7 +39,7 @@ public class World{
         int endY=Math.max(startY-height,-1);
         for(int i=startX;i<endX;i++)
             for(int j=startY;j>endY;j--)
-                world[i][j]=Tileset.FLOOR;
+                world[i][j]=Tileset.FLOWER;
         for(int i=startX;i<endX;i++){
             world[i][startY]=Tileset.WALL;
             world[i][endY+1]=Tileset.WALL;
@@ -67,10 +65,6 @@ public class World{
         return false;
     }
 
-    private static boolean ifInRoom(int posX,int posY,int room){
-        return (roomStartX.get(room)<=posX&&posX<roomEndX.get(room))&&(roomStartY.get(room)>=posY&&posY>roomEndY.get(room));
-    }
-
     private static void generateRoom(TETile[][] world,Random random){
         int i=0;
         for(int j=0;i<MAX_ROOM_NUM&&j<100;j++){
@@ -82,6 +76,10 @@ public class World{
         }
     }
 
+    private static boolean ifInRoom(int posX,int posY,int room){
+        return (roomStartX.get(room)<=posX&&posX<roomEndX.get(room))&&(roomStartY.get(room)>=posY&&posY>roomEndY.get(room));
+    }
+
     private static void wrapWall(TETile[][] world){
         for(int i=0;i<WIDTH;i++){
             for(int j=0;j<HEIGHT;j++){
@@ -90,7 +88,7 @@ public class World{
                 for(int k=0;k<8;k++){
                     int newX=i+D_X_8[k],newY=j+D_Y_8[k];
                     if(0<=newX&&newX<WIDTH&&0<=newY&&newY<HEIGHT){
-                        if(world[newX][newY]==Tileset.FLOOR){
+                        if(world[newX][newY]==Tileset.FLOWER){
                             world[i][j]=Tileset.WALL;
                             break;
                         }
@@ -153,11 +151,11 @@ public class World{
         int err=2*dy-dx;
         if(dx>dy){
             while(x!=x2){
-                world[x][y]=Tileset.FLOOR;
+                world[x][y]=Tileset.FLOWER;
                 if(err>=0){
                     y+=ystep;
                     err+=2*(dy-dx);
-                    world[x][y]=Tileset.FLOOR;
+                    world[x][y]=Tileset.FLOWER;
                 }
                 else
                     err+=2*dy;
@@ -166,11 +164,11 @@ public class World{
         }
         else{
             while(y!=y2){
-                world[x][y]=Tileset.FLOOR;
+                world[x][y]=Tileset.FLOWER;
                 if(err>=0){
                     x+=xstep;
                     err+=2*(dx-dy);
-                    world[x][y]=Tileset.FLOOR;
+                    world[x][y]=Tileset.FLOWER;
                 }
                 else
                     err+=2*dx;
@@ -191,7 +189,7 @@ public class World{
                 anc1=anc[anc1];
             while(anc2!=anc[anc2])
                 anc2=anc[anc2];
-            if(anc1!=anc2&&canConnectRoom(world,room1,room2)){
+            if(canConnectRoom(world,room1,room2)){
                 connectRoom(world,room1,room2);
                 anc[anc1]=anc2;
             }
@@ -218,15 +216,20 @@ public class World{
         return world;
     }
 
-    public static void display(TERenderer ter,TETile[][] world){
-        ter.renderFrame(world);
-    }
-
     public static int initialPlayerX(){
         return (roomStartX.get(0)+roomEndX.get(0))/2;
     }
 
     public static int initialPlayerY(){
         return (roomStartY.get(0)+roomEndY.get(0))/2;
+    }
+
+    public static int getID(int posX,int posY){
+        return posX*HEIGHT+posY;
+    }
+
+    public static  void updateEaten(TETile[][] world,List<Integer> eaten){
+        for(int i:eaten)
+            world[i/HEIGHT][i%HEIGHT]=Tileset.FLOOR;
     }
 }
